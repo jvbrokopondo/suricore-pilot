@@ -2,8 +2,8 @@
 
 Klikbaar prototype van de SuriCore ISO 9001-readinessscan voor het Surinaamse mkb (WAPCOMTEK N.V.).
 
-- **Live:** https://jvbrokopondo.github.io/suricore-pilot/
-- **QR-code en deelpagina:** https://jvbrokopondo.github.io/suricore-pilot/deel.html
+- **Live:** https://suricore.wapcomtek.com/
+- **QR-code en deelpagina:** https://suricore.wapcomtek.com/deel
 
 ## Wat zit erin
 - 20 vragen op basis van ISO 9001:2015 + Amd 1:2024 (hoofdstuk 4 t/m 10)
