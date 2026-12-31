@@ -6,8 +6,9 @@ Options -Indexes
 RewriteEngine On
 RewriteRule ^(deel|qr)/?$ deel.html [L]
 
-# Altijd via https
+# Via https, behalve op het tijdelijke sg-host.com-adres (daar is geen certificaat)
 RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP_HOST} !sg-host\.com$ [NC]
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Niet in zoekmachines, basisbeveiliging

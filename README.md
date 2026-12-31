@@ -2,8 +2,8 @@
 
 Klikbaar prototype van de SuriCore ISO 9001-readinessscan voor het Surinaamse mkb (WAPCOMTEK N.V.).
 
-- **Live:** https://suricore.wapcomtek.com/
-- **QR-code en deelpagina:** https://suricore.wapcomtek.com/deel
+- **Live:** http://wilcof1.sg-host.com/ (tijdelijk SiteGround-adres)
+- **QR-code en deelpagina:** http://wilcof1.sg-host.com/deel
 
 ## Wat zit erin
 - 20 vragen op basis van ISO 9001:2015 + Amd 1:2024 (hoofdstuk 4 t/m 10)
@@ -13,7 +13,7 @@ Klikbaar prototype van de SuriCore ISO 9001-readinessscan voor het Surinaamse mk
 
 ## Hosting bij SiteGround
 
-wapcomtek.com heeft geen Node.js. Daar: upload `index.html`, `deel.html`, `qr-suricore-pilot.png`, `qr-suricore-pilot.svg` en `.htaccess` via File Manager naar `suricore.wapcomtek.com/public_html`.
+wapcomtek.com heeft geen Node.js. Daar: upload `index.html`, `deel.html`, `qr-suricore-pilot.png`, `qr-suricore-pilot.svg` en `.htaccess` via File Manager naar `de public_html-map van de site`.
 
 Op een pakket mét Node.js kan het ook zoals de JVB-app:
 Zelfde opzet als de JVB-app: Node.js-project uit GitHub, branch `main`, framework Express, npm, build command `run build`. De app start met `server.js` (geen afhankelijkheden). Routes: `/` is de scan, `/deel` is de QR-deelpagina.
