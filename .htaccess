@@ -1,0 +1,23 @@
+# SuriCore pilot op SiteGround (Apache)
+DirectoryIndex index.html
+Options -Indexes
+
+# Korte adressen: /deel en /qr tonen de QR-deelpagina
+RewriteEngine On
+RewriteRule ^(deel|qr)/?$ deel.html [L]
+
+# Altijd via https
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Niet in zoekmachines, basisbeveiliging
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Code- en hulpbestanden niet tonen
+<FilesMatch "^(server\.js|package\.json|README\.md|\.nojekyll)$">
+  Require all denied
+</FilesMatch>

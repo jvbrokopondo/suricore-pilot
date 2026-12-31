@@ -13,6 +13,9 @@ Klikbaar prototype van de SuriCore ISO 9001-readinessscan voor het Surinaamse mk
 
 ## Hosting bij SiteGround
 
+wapcomtek.com heeft geen Node.js. Daar: upload `index.html`, `deel.html`, `qr-suricore-pilot.png`, `qr-suricore-pilot.svg` en `.htaccess` via File Manager naar `suricore.wapcomtek.com/public_html`.
+
+Op een pakket mét Node.js kan het ook zoals de JVB-app:
 Zelfde opzet als de JVB-app: Node.js-project uit GitHub, branch `main`, framework Express, npm, build command `run build`. De app start met `server.js` (geen afhankelijkheden). Routes: `/` is de scan, `/deel` is de QR-deelpagina.
 
 GitHub Pages werkt ook (Settings → Pages → main → /root), maar is niet nodig als SiteGround draait.
