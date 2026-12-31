@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="SuriCore ISO 9001 Readiness Pilot: indicatieve scan, verbeterplan en reviewdesk voor het Surinaamse mkb. Testomgeving.">
+<meta name="robots" content="noindex">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>SuriCore Readiness Pilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: vaste zijbalk (desktop) / lade (mobiel) + werkkolom; huisstijl van de bestaande SuriCore-pilot (Surinaams groen + geel) */
+:root{
+  --bg:#f3f6f2; --surface:#ffffff; --surface-2:#f7faf7; --line:#d8e2da; --line-2:#e6ece7;
+  --fg:#173f33; --fg-2:#4f645a; --muted:#6c7c73;
+  --accent:#008753; --accent-ink:#ffffff; --accent-soft:#e7f5eb; --accent-strong:#006a41;
+  --sun:#ffcf4a; --sun-ink:#07523c;
+  --warn-bg:#fff6dc; --warn-fg:#7a5600; --warn-line:#ecd38a;
+  --info-bg:#e9f3f9; --info-fg:#1c6d8e; --info-line:#bfdcec;
+  --ok-bg:#e8f6ee; --ok-fg:#146b44; --ok-line:#b9e0c8;
+  --danger:#b3261e;
+  --side:#0b4a37; --side-fg:#e4f2ea; --side-muted:#9cc8b2; --side-hover:#135c46;
+  --shadow:0 10px 28px rgba(31,65,43,.07);
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body:"Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1a16; --surface:#16241f; --surface-2:#1b2b25; --line:#2a3d35; --line-2:#22332c;
+  --fg:#e3efe8; --fg-2:#b3c6bc; --muted:#8fa49a;
+  --accent:#2fb37a; --accent-ink:#04261a; --accent-soft:#163b2c; --accent-strong:#5fcf9c;
+  --sun:#ffcf4a; --sun-ink:#07523c;
+  --warn-bg:#3a2f12; --warn-fg:#f3d37f; --warn-line:#5d4b1c;
+  --info-bg:#132c38; --info-fg:#8fcbe6; --info-line:#24495b;
+  --ok-bg:#143326; --ok-fg:#8fdcb4; --ok-line:#245a41;
+  --danger:#f08a82;
+  --side:#0a1612; --side-fg:#dcece3; --side-muted:#86b49d; --side-hover:#163029;
+  --shadow:0 10px 28px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a16; --surface:#16241f; --surface-2:#1b2b25; --line:#2a3d35; --line-2:#22332c;
+  --fg:#e3efe8; --fg-2:#b3c6bc; --muted:#8fa49a;
+  --accent:#2fb37a; --accent-ink:#04261a; --accent-soft:#163b2c; --accent-strong:#5fcf9c;
+  --sun:#ffcf4a; --sun-ink:#07523c;
+  --warn-bg:#3a2f12; --warn-fg:#f3d37f; --warn-line:#5d4b1c;
+  --info-bg:#132c38; --info-fg:#8fcbe6; --info-line:#24495b;
+  --ok-bg:#143326; --ok-fg:#8fdcb4; --ok-line:#245a41;
+  --danger:#f08a82;
+  --side:#0a1612; --side-fg:#dcece3; --side-muted:#86b49d; --side-hover:#163029;
+  --shadow:0 10px 28px rgba(0,0,0,.25); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.02em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:var(--side-fg);padding:22px 16px;display:flex;flex-direction:column;gap:20px;position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{position:relative;width:40px;height:40px;border-radius:12px;background:var(--sun);display:grid;place-items:center;flex-shrink:0}
+.logo i{position:absolute;width:10px;height:10px;border-radius:3px}
+.logo i:nth-child(1){left:8px;top:8px;border:2px solid var(--sun-ink)}
+.logo i:nth-child(2){right:8px;bottom:8px;background:var(--sun-ink)}
+.logo b{width:16px;height:2px;background:var(--sun-ink);transform:rotate(45deg)}
+.brand-name{font-family:var(--display);font-weight:800;font-size:1.1rem;color:#fff;line-height:1.1}
+.brand-sub{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--side-muted)}
+.session{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;font-size:13px}
+.session strong{display:block;color:#fff}
+.session span{color:var(--side-muted)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;color:var(--side-fg)}
+.nav button:hover{background:var(--side-hover)}
+.nav button[aria-current="page"]{background:var(--sun);color:var(--sun-ink)}
+.nav button:focus-visible{outline:2px solid var(--sun)}
+.nav svg{width:18px;height:18px;flex-shrink:0}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.side-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--side-muted);font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:10px}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:8px;border-radius:7px;font-weight:700;font-size:14px}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--sun-ink)}
+.link-btn{all:unset;cursor:pointer;font-size:13px;color:var(--side-muted);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+
+.main-col{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+.topbar .title{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.menu-btn{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--fg-2);background:var(--surface);white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-line)}
+.pill.info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-line)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
+.pill.accent{background:var(--accent-soft);color:var(--accent-strong);border-color:transparent}
+.pill.hi{background:var(--warn-fg);color:var(--surface);border-color:transparent}
+
+main{padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));width:100%;max-width:1080px;display:flex;flex-direction:column;gap:20px}
+footer{padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:auto}
+
+.page-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px}
+.page-head>div:first-child{min-width:0;flex:1 1 420px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.page-head h1{font-size:clamp(1.8rem,4vw,2.4rem);font-weight:800;margin-top:6px;line-height:1.1}
+.lead{color:var(--fg-2);max-width:65ch;margin-top:8px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card.pad-lg{padding:clamp(20px,4vw,32px)}
+.card h2{font-size:1.5rem;font-weight:800}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step b{font-family:var(--display);font-size:1.1rem}
+.step p{color:var(--muted);font-size:14.5px;margin-top:6px}
+
+.btn{cursor:pointer;border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);text-align:left}
+.btn:hover{filter:brightness(1.06)}
+.btn.outline{background:var(--surface);color:var(--fg);border-color:var(--line)}
+.btn.outline:hover{border-color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--fg-2)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.sm{padding:6px 12px;font-size:14px}
+
+.scorebar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.scorebar .top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.big{font-family:var(--display);font-weight:800;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.meter{position:relative;height:10px;background:var(--line-2);border-radius:999px;overflow:hidden}
+.meter span{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:999px;transition:width .4s ease}
+.meter .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg);opacity:.5;left:85%}
+.meter-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.callout{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px 16px;border:1px solid}
+.callout.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
+.callout.info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-line)}
+.callout.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-line)}
+.callout b{display:block}
+.callout>div{flex:1;min-width:0}
+.callout svg{width:20px;height:20px;flex-shrink:0;margin-top:2px}
+
+/* scan */
+.scan{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}
+.sections{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;position:sticky;top:76px}
+.sections button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px}
+.sections button:hover{background:var(--surface-2)}
+.sections button[aria-current="step"]{background:var(--accent-soft)}
+.sections button:focus-visible{outline:2px solid var(--accent)}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--muted);flex-shrink:0;font-variant-numeric:tabular-nums}
+.dot.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sections .s-name{font-weight:700;font-size:14.5px;display:block}
+.sections .s-clause{font-size:12px;color:var(--muted);display:block}
+.q{border-top:1px solid var(--line-2);padding-block:20px;display:flex;flex-direction:column;gap:12px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q-head{display:flex;gap:12px}
+.clause-tag{font-size:12px;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);border-radius:6px;padding:2px 7px;height:fit-content;white-space:nowrap;font-variant-numeric:tabular-nums}
+.q h3{font-family:var(--body);font-size:1.05rem;font-weight:700;letter-spacing:0;line-height:1.4}
+.q .help{color:var(--muted);font-size:14.5px;margin-top:4px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--surface)}
+.opt:hover{border-color:var(--accent)}
+.opt input{accent-color:var(--accent);margin-top:4px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt b{display:block;font-size:15px}
+.opt small{color:var(--muted);font-size:12.5px;line-height:1.3;display:block}
+.scan-nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+
+/* plan */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat p:first-child{font-size:12.5px;color:var(--muted);font-weight:600}
+.stat .val{font-family:var(--display);font-weight:800;font-size:1.7rem;font-variant-numeric:tabular-nums}
+.action{display:grid;grid-template-columns:36px minmax(0,1fr) 210px;gap:16px;border-top:1px solid var(--line-2);padding-block:20px}
+.action:first-child{border-top:0}
+.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-variant-numeric:tabular-nums;background:var(--info-bg);color:var(--info-fg)}
+.num.hi{background:var(--warn-bg);color:var(--warn-fg)}
+.action h3{font-size:1.15rem;font-weight:700;margin-top:6px}
+.action .desc{color:var(--fg-2);margin-top:4px}
+.deliver{font-size:14px;margin-top:8px}
+.deliver span{color:var(--muted)}
+details{margin-top:10px;font-size:14.5px}
+summary{cursor:pointer;color:var(--accent-strong);font-weight:700}
+details ol{margin:8px 0;padding-left:20px;color:var(--fg-2)}
+.ctl{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.ctl label{font-weight:700;font-size:13px;color:var(--fg-2)}
+.ctl select,.ctl input,textarea,.field select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--surface);width:100%}
+.done-row{opacity:.72}
+
+/* documenten */
+.docgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.doc-file{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2)}
+.doc-file b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);background:var(--surface-2)}
+.upload{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:11px;font-weight:700}
+.upload:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+dl.profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:0;border-top:1px solid var(--line-2)}
+dl.profile div{padding:14px 16px;border-bottom:1px solid var(--line-2)}
+dl.profile dt{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+dl.profile dd{margin:4px 0 0;font-weight:700}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;min-width:620px;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:12px 16px;border-top:1px solid var(--line-2);vertical-align:top}
+th{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+
+/* reviewer */
+.work{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line-2);padding-block:16px}
+.work:first-child{border-top:0}
+.work .ico{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center}
+.work .ico svg{width:20px;height:20px}
+.work h3{font-family:var(--body);font-size:1rem;font-weight:700;letter-spacing:0;display:inline;margin-right:8px}
+
+/* dialoog en toast */
+.overlay{position:fixed;inset:0;background:rgba(5,20,14,.55);display:grid;place-items:center;z-index:60;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+.dialog{background:var(--surface);border-radius:18px;max-width:520px;width:100%;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+.dialog h2{font-size:1.35rem;font-weight:800}
+.dialog .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.choice{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.choice h3{font-family:var(--body);font-size:1rem;letter-spacing:0}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.field label{font-weight:700}
+.toasts{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));z-index:80;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px))}
+.toast{border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:600;box-shadow:var(--shadow);border:1px solid;animation:tin .25s ease}
+.toast.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-line)}
+.toast.err{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
+.toast.info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-line)}
+@keyframes tin{from{transform:translateY(-6px);opacity:.3}to{transform:none;opacity:1}}
+.backdrop{display:none}
+table.inbox tbody tr{cursor:pointer}
+table.inbox tbody tr:hover{background:var(--surface-2)}
+table.inbox tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.num-cell{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ico-lg{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;flex-shrink:0}
+.ico-lg svg{width:22px;height:22px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:min(290px,86vw);height:100%;z-index:50;transform:translateX(-100%);transition:transform .25s ease;padding-top:calc(22px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .side.open{transform:none}
+  .backdrop.show{display:block;position:fixed;inset:0;background:rgba(5,20,14,.45);z-index:40;border:0}
+  .btn.menu-btn{display:inline-flex}
+  .scan{grid-template-columns:minmax(0,1fr)}
+  .sections{position:static;flex-direction:row;overflow-x:auto}
+  .sections .s-clause{display:none}
+  .action{grid-template-columns:32px minmax(0,1fr)}
+  .action .ctl{grid-column:2}
+  .work{grid-template-columns:40px minmax(0,1fr)}
+  .work>.btn{grid-column:2;justify-self:start}
+}
+@media (max-width:560px){
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .topbar .pill{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" aria-label="Navigatie"></aside>
+  <button class="backdrop" id="backdrop" aria-label="Menu sluiten"></button>
+  <div class="main-col">
+    <header class="topbar">
+      <button class="btn outline sm menu-btn" id="menuBtn" aria-label="Menu openen">☰</button>
+      <p class="title" id="topTitle"></p>
+      <span class="pill">SuriCore · pilotprototype</span>
+    </header>
+    <main id="main"></main>
+    <footer>SuriCore · WAPCOMTEK N.V. · 100% Surinaams<br><span id="footNote">Pilotprototype · persoonsnamen en bedrijfsvoorbeelden zijn fictief · account, begeleiding en documentaanlevering zijn demonstraties</span></footer>
+  </div>
+</div>
+<div id="dialogs"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Inhoud: 20 vragen, ISO 9001:2015 + Amd 1:2024 ---------- */
+const SECTIONS=[
+{id:"context",title:"Uw bedrijf en klanten",short:"Context",clause:"ISO 9001 · hoofdstuk 4",questions:[
+ {id:"q1",clause:"4.1 / 4.3",prompt:"Heeft u vastgelegd voor welke diensten en werkzaamheden uw kwaliteitsaanpak geldt?",help:"Denk aan diensten, locaties, relevante klant- en omgevingseisen en of klimaatverandering gevolgen kan hebben voor uw bedrijfsvoering of leveringszekerheid.",action:{title:"Baken de reikwijdte van uw kwaliteitssysteem af",description:"Leg vast op welke diensten, locaties en processen uw kwaliteitsaanpak van toepassing is.",priority:"Middel",result:"Vastgestelde scopebeschrijving"}},
+ {id:"q17",clause:"4.2",prompt:"Heeft u beleid voor de omgang met de relevante behoeften en verwachtingen van uw belangrijkste interne en externe belanghebbenden?",help:"Denk aan medewerkers, leveranciers, klanten en afnemers. Leg vast wie belangrijk zijn, wat zij verwachten en hoe u daarmee omgaat.",action:{title:"Leg de aanpak voor belanghebbenden vast",description:"Breng belangrijke belanghebbenden en hun relevante behoeften en verwachtingen in kaart. Leg vast hoe u deze meeneemt in uw kwaliteitsaanpak.",priority:"Middel",result:"Belanghebbendenoverzicht met beleidsafspraken"}},
+ {id:"q2",clause:"4.4",prompt:"Zijn uw belangrijkste bedrijfsprocessen en hun onderlinge samenhang beschreven?",help:"Bijvoorbeeld van klantaanvraag en werkvoorbereiding tot uitvoering, controle en oplevering.",action:{title:"Breng de belangrijkste bedrijfsprocessen in kaart",description:"Maak een eenvoudig procesoverzicht van aanvraag tot oplevering en benoem per stap de verantwoordelijke.",priority:"Hoog",result:"Proceskaart met verantwoordelijkheden"}}]},
+{id:"leadership",title:"Leiderschap en afspraken",short:"Leiderschap",clause:"ISO 9001 · hoofdstuk 5",questions:[
+ {id:"q3",clause:"5.1",prompt:"Is binnen uw bedrijf duidelijk wie verantwoordelijk is voor kwaliteit?",help:"De verantwoordelijkheid hoeft niet bij een aparte kwaliteitsmanager te liggen, maar moet wel duidelijk zijn.",action:{title:"Wijs kwaliteitsverantwoordelijkheden toe",description:"Leg per hoofdproces vast wie beslist, uitvoert en controleert en communiceer dit aan het team.",priority:"Middel",result:"Rollen- en verantwoordelijkhedenoverzicht"}},
+ {id:"q4a",clause:"5.2",label:"5.2a",prompt:"Heeft uw bedrijf een vastgelegd kwaliteitsbeleid?",help:"Het beleid beschrijft wat kwaliteit voor uw bedrijf betekent en hoe u aan klantafspraken voldoet.",action:{title:"Leg uw kwaliteitsbeleid vast",description:"Beschrijf wat kwaliteit voor uw bedrijf betekent en welke afspraken daarvoor gelden.",priority:"Hoog",result:"Vastgesteld kwaliteitsbeleid"}},
+ {id:"q4b",clause:"5.2",label:"5.2b",prompt:"Zijn uw medewerkers bekend met het kwaliteitsbeleid?",help:"Kunnen medewerkers uitleggen wat de afspraken voor hun werk betekenen?",action:{title:"Bespreek het kwaliteitsbeleid met medewerkers",description:"Licht het beleid toe en controleer of medewerkers de afspraken begrijpen.",priority:"Hoog",result:"Vastgelegde bespreking en controle van begrip"}},
+ {id:"q4c",clause:"5.2",label:"5.2c",prompt:"Passen uw medewerkers het kwaliteitsbeleid toe in hun dagelijkse werkzaamheden?",help:"Denk aan het volgen van werkafspraken en het melden van kwaliteitsproblemen.",action:{title:"Borg de toepassing van het kwaliteitsbeleid",description:"Vertaal het beleid naar werkafspraken en controleer de toepassing in de praktijk.",priority:"Hoog",result:"Werkafspraken met praktijkcontrole"}}]},
+{id:"planning",title:"Risico's en doelen",short:"Planning",clause:"ISO 9001 · hoofdstuk 6",questions:[
+ {id:"q5",clause:"6.1",prompt:"Heeft u een procedure om kwaliteitsrisico's en verbeterkansen periodiek in beeld te brengen?",help:"Denk aan fouten, vertraging, materiaaltekort, afhankelijkheid van leveranciers of klachten.",action:{title:"Voer een eenvoudige kwaliteitsrisicoanalyse in",description:"Registreer de belangrijkste risico's, de beheersmaatregel, eigenaar en opvolgdatum.",priority:"Hoog",result:"Actueel kwaliteitsrisicoregister"}},
+ {id:"q6",clause:"6.2",prompt:"Werkt u met meetbare kwaliteitsdoelen en volgt u de voortgang daarvan?",help:"Bijvoorbeeld minder herstelwerk, hogere leverbetrouwbaarheid of snellere klachtenafhandeling.",action:{title:"Stel meetbare kwaliteitsdoelen vast",description:"Kies maximaal drie doelen, leg de nulwaarde vast en bepaal hoe vaak u rapporteert.",priority:"Hoog",result:"Kwaliteitsdoelen met indicatoren en eigenaar"}}]},
+{id:"support",title:"Mensen en documenten",short:"Ondersteuning",clause:"ISO 9001 · hoofdstuk 7",questions:[
+ {id:"q7",clause:"7.2",prompt:"Is per belangrijke functie vastgelegd welke kennis, ervaring en training nodig zijn?",help:"Denk aan functie-eisen, certificaten, taak- of werkomschrijvingen en registratie van gevolgde trainingen.",action:{title:"Maak competenties per kritieke functie zichtbaar",description:"Leg per functie de eisen en huidige vaardigheden vast en bepaal waar training nodig is.",priority:"Middel",result:"Competentie- en trainingsmatrix"}},
+ {id:"q8",clause:"7.5",prompt:"Worden belangrijke procedures, formulieren en registraties beheerd met een actuele versie?",help:"Medewerkers moeten kunnen herkennen welke versie geldig is en verouderde versies mogen niet per ongeluk worden gebruikt.",action:{title:"Richt eenvoudig document- en versiebeheer in",description:"Maak één documentenregister met eigenaar, versienummer, vaststellingsdatum en reviewdatum.",priority:"Hoog",result:"Documentenregister en versieafspraak"}}]},
+{id:"operation",title:"Uitvoering en leveranciers",short:"Uitvoering",clause:"ISO 9001 · hoofdstuk 8",questions:[
+ {id:"q9",clause:"8.2",prompt:"Bevestigt u klantvereisten voordat u een opdracht accepteert?",help:"Controleer onder andere scope, planning, capaciteit, wettelijke eisen en oplevercriteria.",action:{title:"Voer een vaste opdrachtbeoordeling in",description:"Controleer vóór acceptatie de scope, eisen, capaciteit, planning en oplevercriteria en leg het akkoord vast.",priority:"Hoog",result:"Checklist opdracht- en contractbeoordeling"}},
+ {id:"q10",clause:"8.4",prompt:"Selecteert en beoordeelt u uw belangrijkste leveranciers op vooraf bepaalde criteria?",help:"Bijvoorbeeld kwaliteit, leverbetrouwbaarheid, ervaring en geldige documenten.",action:{title:"Voer een vaste leveranciersbeoordeling in",description:"Stel selectiecriteria vast en registreer minimaal jaarlijks de prestaties van kritieke leveranciers.",priority:"Middel",result:"Leverancierslijst met beoordelingscriteria"}},
+ {id:"q11",clause:"8.5",prompt:"Legt u belangrijke controles tijdens uitvoering en oplevering aantoonbaar vast?",help:"Denk aan checklists, inspecties, testresultaten, vrijgave en akkoord van de klant.",action:{title:"Maak uitvoerings- en oplevercontroles aantoonbaar",description:"Gebruik een vaste checklist voor kritieke controles en bewaar het resultaat per opdracht.",priority:"Hoog",result:"Controle- en opleverregistratie"}}]},
+{id:"evaluation",title:"Meten en verbeteren",short:"Evaluatie",clause:"ISO 9001 · hoofdstuk 9 en 10",questions:[
+ {id:"q12",clause:"9.1",prompt:"Registreert en beoordeelt u klantfeedback en klachten?",help:"Niet alleen de klacht zelf, maar ook oorzaak, oplossing en terugkoppeling aan de klant.",action:{title:"Richt een klachten- en feedbackregister in",description:"Leg feedback, oorzaak, oplossing, eigenaar en terugkoppeling vast en beoordeel terugkerende patronen.",priority:"Middel",result:"Klachten- en feedbackregister"}},
+ {id:"q13",clause:"9.2",prompt:"Voert uw bedrijf periodiek interne controles en audits uit op de afgesproken werkwijze?",help:"Een interne audit controleert of afspraken worden gevolgd en of de werkwijze effectief is.",action:{title:"Plan een eerste interne kwaliteitscontrole",description:"Bepaal scope en auditor, voer de controle uit en registreer bevindingen en opvolging.",priority:"Hoog",result:"Auditplanning en eerste auditrapport"}},
+ {id:"q14",clause:"9.3",prompt:"Bespreekt de directie periodiek prestaties, risico's, klachten en verbeteracties?",help:"Leg besluiten, eigenaren en deadlines uit dit overleg kort vast.",action:{title:"Voer een periodieke kwaliteitsbeoordeling door de directie in",description:"Bespreek minimaal prestaties, klachten, risico's, audits en open verbeteracties en leg besluiten vast.",priority:"Middel",result:"Verslag directiebeoordeling"}},
+ {id:"q15a",clause:"10.2",label:"10.2a",prompt:"Onderzoekt u bij fouten of afwijkingen de oorzaak?",help:"Een snelle oplossing is niet altijd genoeg; voorkom dat dezelfde fout terugkomt.",action:{title:"Onderzoek de oorzaken van afwijkingen",description:"Beschrijf de afwijking en onderzoek waarom deze ontstond, zodat u herhaling kunt voorkomen.",priority:"Hoog",result:"Vastgelegde oorzaakanalyse"}},
+ {id:"q15b",clause:"10.2",label:"10.2b",prompt:"Legt u corrigerende maatregelen vast om herhaling van fouten of afwijkingen te voorkomen?",help:"Noteer de maatregel, verantwoordelijke, deadline en hoe u controleert of de maatregel werkt.",action:{title:"Leg corrigerende maatregelen vast",description:"Koppel elke maatregel aan de oorzaak en leg eigenaar, deadline en controle op effectiviteit vast.",priority:"Hoog",result:"Register met corrigerende maatregelen"}},
+ {id:"q16",clause:"10.3",prompt:"Volgt u verbeteracties aantoonbaar op totdat ze zijn afgerond en effectief blijken?",help:"Een actie is pas gereed nadat is gecontroleerd of de verbetering in de praktijk werkt.",action:{title:"Maak opvolging van verbeteracties structureel",description:"Gebruik één verbeterlijst met status, eigenaar, deadline en controle op effectiviteit.",priority:"Middel",result:"Actuele verbeterlijst met voortgang"}}]}
+];
+const QS=SECTIONS.flatMap(s=>s.questions), N=QS.length, KEY="suricore-readiness-claude-v1", THRESHOLD=85;
+const OPTS=[{v:"yes",l:"Ja",n:"Aanwezig en aantoonbaar"},{v:"partial",l:"Deels",n:"Aanwezig, maar niet volledig"},{v:"no",l:"Nee",n:"Nog niet ingericht"}];
+const qlabel=q=>q.label||q.clause;
+
+/* ---------- Toestand ---------- */
+const blankDocs=()=>({kkf:{file:"",status:"missing"},identity:{file:"",status:"missing"}});
+const S={role:"supplier",view:"overview",sec:0,answers:{},status:{},deadlines:{},submitted:false,reviewed:false,
+  docs:blankDocs(),account:false,remember:false,savedAt:"",helpRequested:false,helpTopic:"Mijn eerste verbeteracties kiezen",
+  reviewNote:"",override:"",showAll:false,dialog:null,saveIntent:"save",channel:"email",congratsShown:false,company:"",reviewRaw:{}};
+
+/* Gedeelde omgeving (db + user). Zonder deze capability draait de pagina als lokale demo. */
+const G={mode:"local",db:null,user:null,uid:null,admin:false,myName:"",myRef:null,created:false,
+  dossiers:[],selected:null,names:{},writeChain:Promise.resolve(),saveTimer:null,readOnly:false};
+const shared=()=>G.mode==="shared";
+
+function scoreOf(ans,st){let t=0;for(const q of QS){const a=ans[q.id];if(a==="yes"||(a&&st&&st[q.id]==="Afgerond"))t+=1;else if(a==="partial")t+=.5;}return Math.round(t/N*100)}
+function score(withStatus=true){return scoreOf(S.answers,withStatus?S.status:null)}
+const answeredOf=ans=>QS.filter(q=>ans[q.id]).length;
+const answered=()=>answeredOf(S.answers);
+const complete=()=>answered()===N;
+const qualifies=()=>complete()&&score()>=THRESHOLD;
+const phase2Open=()=>complete()&&(qualifies()||!!S.override);
+const docsVerified=()=>S.docs.kkf.status==="verified"&&S.docs.identity.status==="verified";
+const ansSig=a=>QS.map(q=>a[q.id]||"-").join("");
+const fullSig=(a,s)=>ansSig(a)+"|"+QS.map(q=>(s[q.id]||"Open")[0]).join("");
+
+function persist(){if(!S.remember)return true;try{const at=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify({v:1,answers:S.answers,status:S.status,deadlines:S.deadlines,submitted:S.submitted,savedAt:at}));S.savedAt=at;return true}catch(e){return false}}
+function loadParticipant(d){
+  S.answers={};S.status={};S.deadlines={};
+  for(const q of QS){if(["yes","partial","no"].includes(d.answers?.[q.id]))S.answers[q.id]=d.answers[q.id];
+    if(["Open","Bezig","Afgerond"].includes(d.status?.[q.id]))S.status[q.id]=d.status[q.id];
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d.deadlines?.[q.id]||""))S.deadlines[q.id]=d.deadlines[q.id];}
+  S.submitted=d.submitted===true&&complete();
+}
+function restore(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const d=JSON.parse(raw);if(d.v!==1)return;
+  loadParticipant(d);S.savedAt=d.savedAt||"";S.remember=true;S.congratsShown=qualifies();}catch(e){}}
+
+/* Een dossier uit de opslag omzetten naar het weergavemodel */
+function norm(id,d){
+  const answers=d.answers||{},status=d.status||{},r=d.review||{},docs={};
+  for(const k of ["kkf","identity"]){const f=String(d.docs?.[k]?.file||"").slice(0,200);docs[k]={file:f,status:!f?"missing":(r[k+"File"]===f?"verified":"review")}}
+  const sc=scoreOf(answers,status),comp=answeredOf(answers)===N;
+  const override=(r.override&&r.overrideSig===ansSig(answers))?String(r.override):"";
+  return {id,company:String(d.company||""),answers,status,submitted:!!d.submitted&&comp,docs,
+    helpRequested:!!d.help?.requested,helpTopic:String(d.help?.topic||""),override,
+    reviewed:!!r.releasedSig&&r.releasedSig===fullSig(answers,status),
+    score:sc,complete:comp,answered:answeredOf(answers),updatedAt:String(d.updatedAt||""),owner:String(d.owner||"")};
+}
+function localD(){return {id:null,company:S.company,answers:S.answers,status:S.status,submitted:S.submitted,docs:S.docs,helpRequested:S.helpRequested,helpTopic:S.helpTopic,override:S.override,reviewed:S.reviewed,score:score(),complete:complete(),answered:answered(),updatedAt:"",owner:""}}
+function participantPayload(){return {owner:G.uid,company:S.company,answers:S.answers,status:S.status,deadlines:S.deadlines,submitted:S.submitted,
+  docs:{kkf:{file:S.docs.kkf.file},identity:{file:S.docs.identity.file}},help:{requested:S.helpRequested,topic:S.helpTopic},
+  score:score(),scoreOrig:score(false),answered:answered(),updatedAt:new Date().toISOString()}}
+function deriveReview(){
+  if(!shared())return;
+  const n=norm(null,{...participantPayload(),review:S.reviewRaw});
+  S.docs.kkf.status=n.docs.kkf.status;S.docs.identity.status=n.docs.identity.status;S.override=n.override;S.reviewed=n.reviewed;
+}
+
+/* Schrijven: één schrijfactie tegelijk, gebundeld na een korte pauze */
+function queueSync(){
+  if(!shared()||!S.account||G.readOnly)return;
+  clearTimeout(G.saveTimer);
+  G.saveTimer=setTimeout(()=>{G.writeChain=G.writeChain.then(writeNow)},700);
+}
+async function writeNow(){
+  if(!shared()||!S.account||G.readOnly)return;
+  const p=participantPayload();
+  try{ if(G.created)await G.myRef.update(p); else {await G.myRef.set(p);G.created=true} }
+  catch(e){
+    if(e&&e.code==="invalid_argument"&&!G.created){G.readOnly=true;toast("Uw dossier kan met uw huidige toegang niet online worden bewaard. Vraag de beheerder om Contributor-toegang.","err");render()}
+    else if(e&&e.code==="unavailable"){setTimeout(()=>{G.writeChain=G.writeChain.then(writeNow)},1500+Math.random()*1000)}
+    else if(e&&e.code==="quota_exceeded")toast("De pilotomgeving is vol. Neem contact op met SuriCore.","err");
+  }
+}
+async function reviewUpdate(id,patch,msg){
+  if(!shared()||!id)return;
+  try{await G.db.doc("dossiers/"+id).update({review:{...patch,by:G.uid,at:new Date().toISOString()}});if(msg)toast(msg)}
+  catch(e){toast("Opslaan van de beoordeling lukte niet. Probeer het opnieuw.","err")}
+}
+
+async function connect(){
+  if(!window.claude||typeof window.claude.use!=="function")return;
+  let db,user;
+  try{[db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")])}catch(e){return}
+  if(!db||!user)return;
+  const uid=await user.id();if(!uid)return;
+  G.db=db;G.user=user;G.uid=uid;G.admin=await user.canEdit();G.mode="shared";
+  try{const me=await user.me();G.myName=me.name||""}catch(e){}
+  G.myRef=db.doc("dossiers/"+uid);
+  try{const snap=await G.myRef.get();
+    if(snap.exists){const d=snap.data();loadParticipant(d);S.company=String(d.company||"");S.helpRequested=!!d.help?.requested;S.helpTopic=String(d.help?.topic||S.helpTopic);
+      S.docs.kkf.file=String(d.docs?.kkf?.file||"");S.docs.identity.file=String(d.docs?.identity?.file||"");
+      S.reviewRaw=d.review||{};S.account=true;G.created=true;S.congratsShown=qualifies();}
+  }catch(e){}
+  G.myRef.onSnapshot(s=>{if(s.exists){S.reviewRaw=s.data().review||{};G.created=true;deriveReview();if(!S.dialog||S.dialog!=="account")render()}},()=>{});
+  if(G.admin){
+    db.collection("dossiers").onSnapshot(qs=>{G.dossiers=qs.docs.map(d=>norm(d.id,d.data()));if(S.role==="reviewer")render()},()=>{});
+  }
+  deriveReview();render();
+}
+
+/* ---------- Hulpjes ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ scan:'<path d="M9 4h6v3H9zM6 6H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1"/><path d="M8 13l3 3 5-6"/>',
+ plan:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="17" r="3"/>',
+ docs:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.5 1.8-2.3 3.2-2.3s2.6.8 3.2 2.3M15 10h3M15 13h3"/>',
+ building:'<path d="M4 21V5l8-2v18M12 8h8v13M8 8v.01M8 12v.01M8 16v.01M16 12v.01M16 16v.01"/>',
+ shield:'<path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+ file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+ inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>',
+ cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M9.5 13.5l2 2 3.5-4"/>'};
+const svg=(n,cls="")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[n]}</svg>`;
+const docPill=s=>s==="verified"?`<span class="pill ok">${svg("check")} Gecontroleerd</span>`:s==="review"?`<span class="pill info">In beoordeling</span>`:`<span class="pill warn">Nog aanleveren</span>`;
+function toast(msg,type="ok"){const el=document.createElement("div");el.className="toast "+type;el.textContent=msg;document.getElementById("toasts").appendChild(el);setTimeout(()=>el.remove(),4800)}
+function head(eyebrow,title,lead,extra=""){return `<div class="page-head"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="lead">${lead}</p></div>${extra}</div>`}
+const fmtDate=iso=>{if(!iso)return "";try{return new Date(iso).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}};
+
+/* ---------- Navigatie ---------- */
+const NAV=[{id:"overview",label:"Mijn overzicht",i:"home"},{id:"assessment",label:"Fase 1 · ISO 9001-scan",i:"scan"},{id:"plan",label:"Mijn resultaat en acties",i:"plan"},{id:"documents",label:"Fase 2 · Documenten",i:"docs"}];
+function go(v){
+  if(v==="documents"){if(!phase2Open()){askHelp();return}if(!S.account){S.saveIntent="documents";openDialog("account");return}}
+  S.role="supplier";S.view=v;closeMenu();render();window.scrollTo({top:0,behavior:"smooth"});
+}
+function askHelp(){if(S.account)openDialog("help");else{S.saveIntent="help";openDialog("account")}}
+const canReview=()=>!shared()||G.admin;
+
+function renderSide(){
+  const who=shared()?(S.account?(G.readOnly?"Dossier alleen lokaal":"Uw dossier · online bewaard"):"Uw scan zonder dossier"):(S.account?"Lina Amani · demoaccount":"Uw scan zonder account");
+  const sub=shared()?(G.myName?`Ingelogd als ${esc(G.myName)}`:"Ingelogd bij Claude"):(S.remember?"Lokaal bewaren ingeschakeld":"Alleen deze sessie");
+  document.getElementById("side").innerHTML=`
+  <div class="brand"><span class="logo"><i></i><i></i><b></b></span><div><div class="brand-name">SuriCore <span role="img" aria-label="Vlag van Suriname">🇸🇷</span></div><div class="brand-sub">Readiness pilot</div></div></div>
+  <div class="session"><strong>${who}</strong><span>${sub}</span></div>
+  <nav class="nav">${NAV.map(n=>`<button data-go="${n.id}" ${S.role==="supplier"&&S.view===n.id?'aria-current="page"':""}>${svg(n.i)}${n.label}</button>`).join("")}
+    <button data-act="help">${svg("help")}Ik wil begeleiding</button></nav>
+  <div class="side-foot">${canReview()?`<p class="side-label">${shared()?"Werkomgeving":"Bekijk prototype als"}</p>
+    <div class="seg"><button data-role="supplier" aria-pressed="${S.role==="supplier"}">Ondernemer</button><button data-role="reviewer" aria-pressed="${S.role==="reviewer"}">Reviewer${shared()&&G.dossiers.length?` (${G.dossiers.length})`:""}</button></div>`:""}
+    <button class="link-btn" data-act="wipe">${shared()&&S.account?"Mijn dossier verwijderen":"Mijn gegevens wissen"}</button></div>`;
+}
+function openMenu(){document.getElementById("side").classList.add("open");document.getElementById("backdrop").classList.add("show")}
+function closeMenu(){document.getElementById("side").classList.remove("open");document.getElementById("backdrop").classList.remove("show")}
+
+/* ---------- Scorebalk ---------- */
+function saveLine(){
+  if(shared()&&S.account&&!G.readOnly)return "Automatisch bewaard in uw online dossier. Een SuriCore-reviewer kan het inzien.";
+  if(S.remember&&S.savedAt)return "Op uw verzoek automatisch bewaard in deze browser.";
+  return "Nog niet bewaard. Kies zelf of u uw voortgang wilt bewaren.";
+}
+function scoreBar(){
+  if(S.role!=="supplier"||answered()===0)return "";
+  const sc=score(),orig=score(false),c=complete();
+  const msg=!c?`Nog ${N-answered()} vragen. Uw resultaat verschijnt zonder registratie.`:phase2Open()?(S.override&&!qualifies()?"Uw reviewer heeft de volgende fase geopend. Uw verbeteracties blijven beschikbaar.":"Goed gedaan! U kunt uw dossier verder opbouwen. Openstaande acties blijven beschikbaar."):"Uw eerste stap is gezet. Begin met uw eerste verbeteracties of vraag begeleiding.";
+  return `<section class="scorebar" aria-label="Score">
+   <div class="top"><div><p class="muted">Actuele indicatieve score</p><p class="big" aria-live="polite">${sc}%</p><p class="muted">${answered()}/${N} vragen · Oorspronkelijke scan: ${orig}%</p></div>
+   <div class="row">${shared()&&S.account?"":`<button class="btn outline sm" data-act="save">Bewaar mijn voortgang</button>`}${phase2Open()?`<button class="btn sm" data-go="documents">Naar fase 2 →</button>`:""}</div></div>
+   <div class="meter" role="progressbar" aria-valuenow="${sc}" aria-valuemin="0" aria-valuemax="100"><span style="width:${sc}%"></span><i class="mark"></i></div>
+   <div class="meter-legend"><span>0%</span><span>uitnodiging fase 2 bij 85%</span><span>100%</span></div>
+   <p style="font-size:14.5px">${msg}</p>
+   <p class="muted">${saveLine()} · De score bevat zelf gemelde verbeteringen en is geen certificering.</p>
+  </section>`;
+}
+
+/* ---------- Schermen ---------- */
+function vOverview(){
+  const c=complete(),sc=score(),n=answered();
+  return head("SuriCore · voor het Surinaamse mkb",c?"Uw volgende stap":"Waar staat uw bedrijf?","Een initiatief van WAPCOMTEK N.V., een 100% Surinaams bedrijf. Ontdek waar uw kwaliteitsaanpak al sterk is en welke stappen u verder helpen.")+
+  `<section class="card pad-lg" style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+    <span class="pill accent">${shared()&&S.account?"Uw dossier is actief":"Zonder account starten"}</span>
+    <h2>${c?(sc>=THRESHOLD?"U kunt verder met uw dossier":"Uw eerste stap is gezet. Laten we verder bouwen."):"Begin met de ISO 9001-readinessscan"}</h2>
+    <p class="lead" style="margin:0">${c?`Uw indicatieve score is ${sc}%. Bekijk wat al goed gaat en kies uw eerste verbeteracties. U hoeft niet alles tegelijk te doen.`:"Beantwoord 20 vragen over uw dagelijkse bedrijfsvoering. U ziet direct uw resultaat en een concrete verbeterlijst. Reken op ongeveer 10 tot 15 minuten. U hoeft vooraf geen bedrijfsnaam of documenten op te geven."}</p>
+    <div class="row"><button class="btn" data-go="${c?"plan":"assessment"}">${c?"Bekijk mijn eerste acties":n?"Ga verder met mijn scan":"Start mijn scan"} →</button><button class="btn outline" data-act="help">Ik wil hulp van een begeleider</button></div>
+    <p class="muted">${shared()?"Uw resultaat blijft vrij toegankelijk. Pas wanneer u een dossier aanmaakt, wordt uw scan online bewaard en kan een SuriCore-reviewer meekijken.":"Uw resultaat blijft vrij toegankelijk. Een account komt pas aan bod wanneer u uw dossier wilt bewaren, begeleiding wilt aanvragen of documenten wilt aanleveren."}</p>
+  </section>
+  <section class="grid3">
+    <div class="step"><b>1. Ontdek</b><p>Vul de scan in en bekijk uw resultaat.</p></div>
+    <div class="step"><b>2. Verbeter</b><p>Kies haalbare acties en uw eigen streefdata.</p></div>
+    <div class="step"><b>3. Bouw uw dossier</b><p>Bewaar uw voortgang en ga begeleid verder.</p></div>
+  </section>
+  <p class="muted">De score is een eerste indicatie, geen ISO-certificaat. 85% is een uitnodigingsmoment binnen deze pilot. Ook bij een lagere score kunt u begeleiding krijgen.</p>`;
+}
+
+function vAssessment(){
+  const sec=SECTIONS[S.sec],secDone=sec.questions.every(q=>S.answers[q.id]),last=S.sec===SECTIONS.length-1,n=answered();
+  return head("Fase 1 · Scan en verbeteren","Indicatieve ISO 9001-readinessscan","ISO 9001 is het gekozen ontwikkelthema voor deze pilot, geen algemene wettelijke minimumeis voor iedere Surinaamse ondernemer. Beantwoord de vragen vanuit de huidige praktijk van uw bedrijf.",
+   `<div style="min-width:200px"><div class="row" style="justify-content:space-between"><span class="muted">Voortgang</span><b style="font-variant-numeric:tabular-nums">${n}/${N}</b></div><div class="meter" style="margin-top:6px"><span style="width:${n/N*100}%"></span></div></div>`)+
+  `<div class="callout info">${svg("shield")}<div><b>Normbasis: ISO 9001:2015 + Amd 1:2024</b>Deze pilot gebruikt deze vaste normbasis. De scan is een eerste indicatie en vervangt geen volledige audit. Uw antwoorden blijven bewaard wanneer u verbeteracties afrondt.</div><span class="pill">Versiegestuurd</span></div>
+  <div class="scan">
+    <nav class="sections" aria-label="Onderdelen">${SECTIONS.map((s,i)=>{const d=s.questions.every(q=>S.answers[q.id]);return `<button data-sec="${i}" ${i===S.sec?'aria-current="step"':""}><span class="dot ${d?"done":""}">${d?"✓":i+1}</span><span><span class="s-name">${s.short}</span><span class="s-clause">${s.clause}</span></span></button>`}).join("")}</nav>
+    <section class="card">
+      <p class="eyebrow">${sec.clause}</p><h2 style="margin:4px 0 8px">${sec.title}</h2>
+      ${sec.questions.map(q=>`<fieldset class="q" style="border:0;margin:0;padding-inline:0"><div class="q-head"><span class="clause-tag">${qlabel(q)}</span><div><legend><h3>${esc(q.prompt)}</h3></legend><p class="help">${esc(q.help)}</p></div></div>
+        <div class="opts">${OPTS.map(o=>`<label class="opt ${S.answers[q.id]===o.v?"sel":""}"><input type="radio" name="${q.id}" id="${q.id}-${o.v}" value="${o.v}" ${S.answers[q.id]===o.v?"checked":""} data-answer="${q.id}"><span><b>${o.l}</b><small>${o.n}</small></span></label>`).join("")}</div></fieldset>`).join("")}
+      ${!secDone?`<p class="muted" style="color:var(--warn-fg)">Beantwoord alle vragen in dit onderdeel om verder te gaan.</p>`:""}
+      <div class="scan-nav"><button class="btn outline" data-act="prev" ${S.sec===0?"disabled":""}>← Vorige</button><span class="muted">Onderdeel ${S.sec+1} van ${SECTIONS.length}</span>
+      ${last?`<button class="btn" data-act="submit" ${n<N||S.submitted?"disabled":""}>${S.submitted?"Scan ingediend":"Bekijk mijn resultaat"} ✓</button>`:`<button class="btn" data-act="next" ${secDone?"":"disabled"}>Volgende →</button>`}</div>
+    </section>
+  </div>`;
+}
+
+function actionsFor(ans){return QS.filter(q=>ans[q.id]==="partial"||ans[q.id]==="no").sort((a,b)=>(a.action.priority==="Hoog"?0:1)-(b.action.priority==="Hoog"?0:1))}
+const planActions=()=>actionsFor(S.answers);
+function vPlan(){
+  const all=planActions(),first=all.filter(q=>S.status[q.id]!=="Afgerond").slice(0,3),list=S.showAll?all:first,good=QS.filter(q=>S.answers[q.id]==="yes"),openHi=all.filter(q=>q.action.priority==="Hoog"&&S.status[q.id]!=="Afgerond").length,sc=score();
+  let banner="";
+  if(!S.submitted)banner=`<div class="callout warn">${svg("alert")}<div><b>Dit is nog een voorlopige verbeterlijst</b>Rond eerst alle scanvragen af. Daarna kan de reviewer de bevindingen controleren en prioriteren.</div><button class="btn sm" data-go="assessment">Scan afronden →</button></div>`;
+  else if(!S.reviewed)banner=`<div class="callout info">${svg("clock")}<div><b>Scan afgerond · conceptplan beschikbaar</b>Uw verbeterplan is beschikbaar. Vanaf 85% nodigen we u uit voor fase 2. Bij een lagere score kan een begeleider met u bepalen of documentaanlevering al zinvol is. 85% is geen ISO-kwalificatiegrens.</div></div>`;
+  else banner=`<div class="callout ok">${svg("check")}<div><b>Verbeterplan beoordeeld</b>${shared()?"Een SuriCore-reviewer heeft de bevindingen beoordeeld en de verbeterlijst vrijgegeven voor uitvoering.":"Dario Mendez heeft de bevindingen beoordeeld en de verbeterlijst vrijgegeven voor uitvoering."}</div></div>`;
+  return head("Fase 1 · Uw verbeteracties","ISO 9001 Readiness Improvement Plan","Uw antwoorden vormen de basis van deze verbeterlijst. U kunt direct aan de slag; de reviewer beoordeelt het dossier nadat de documenten zijn aangeleverd.",
+    `<div class="row"><button class="btn outline" data-act="download">Download plan</button><button class="btn ghost" data-act="copy">Kopieer als tekst</button></div>`)+banner+
+  (S.submitted?`<section class="card pad-lg" style="display:flex;flex-direction:column;gap:12px">
+    <h2>${sc<THRESHOLD?"Uw eerste stap is gezet. Laten we verder bouwen.":"Mooi werk. Bouw verder aan uw dossier."}</h2>
+    <p>Uw indicatieve score is ${sc}%. Uw antwoorden laten zien waar u staat. Begin met maximaal drie acties hieronder; u hoeft niet alles tegelijk te doen.</p>
+    <p class="muted">${good.length?`Al ingericht volgens uw antwoorden: ${good.length} van de ${N} onderwerpen.`:"U heeft uw vertrekpunt in beeld. De eerste verbeterstap maakt u met de acties hieronder."}</p>
+    ${good.length?`<details><summary>Bekijk wat al goed gaat</summary><ul>${good.map(q=>`<li>${qlabel(q)} · ${esc(q.prompt)}</li>`).join("")}</ul></details>`:""}
+    <div class="row"><button class="btn" data-act="scroll-actions">Bekijk mijn eerste acties</button>${shared()&&S.account?"":`<button class="btn outline" data-act="save">Bewaar mijn voortgang</button>`}<button class="btn outline" data-act="help">Ik wil hulp van een begeleider</button></div>
+  </section>`:"")+
+  `<section class="stats"><div class="stat"><p>Verbeteracties</p><p class="val">${all.length}</p></div><div class="stat"><p>Open met hoge prioriteit</p><p class="val">${openHi}</p></div><div class="stat"><p>Actuele indicatieve score</p><p class="val">${sc}%</p></div></section>
+  <section class="card">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0;flex:1 1 300px"><h2 id="first-actions">${S.showAll?"Uw volledige verbeterlijst":"Uw eerste verbeteracties"}</h2><p class="muted">${S.showAll?`${all.length} acties in totaal`:"Begin met maximaal drie open acties, met hoge prioriteit voorop."}</p></div>
+    <button class="btn outline sm" data-act="toggle-all">${S.showAll?"Toon mijn eerste acties":`Bekijk alle ${all.length} acties`}</button></div>
+    <p class="muted" style="margin-top:8px">Kies per actie een streefdatum. Afgeronde acties tellen direct mee in uw score; de oorspronkelijke scanantwoorden blijven behouden. Bij heropenen daalt de score weer.</p>
+    <div style="margin-top:8px">${list.length===0?`<p class="muted" style="padding-block:16px">${complete()?"Mooi werk: er zijn geen open acties meer in deze selectie. Via de volledige lijst kunt u afgeronde acties terugzien en heropenen.":"Uw verbeteracties verschijnen hier zodra u de scan invult."}</p>`:
+    list.map((q,i)=>{const a=q.action,st=S.status[q.id]||"Open",hi=a.priority==="Hoog";return `<article class="action ${st==="Afgerond"?"done-row":""}">
+      <span class="num ${hi?"hi":""}">${i+1}</span>
+      <div><div class="row"><span class="pill ${hi?"hi":"info"}">${a.priority}</span><span class="muted">Vraag ${qlabel(q)} · ISO 9001 ${q.clause}</span></div>
+        <h3>${esc(a.title)}</h3><p class="desc">${esc(a.description)}</p><p class="deliver"><span>Op te leveren: </span><b>${esc(a.result)}</b></p>
+        <details><summary>Zo pakt u dit aan · invulhulp</summary><ol><li>Onze huidige werkwijze: …</li><li>Onze nieuwe afspraak en verantwoordelijke: …</li><li>Op te leveren: ${esc(a.result)}.</li><li>Zo controleren wij of dit werkt: …</li></ol><p class="muted">Bespreek de afspraak met de betrokken medewerkers. Kies een haalbare streefdatum en markeer de actie pas als afgerond wanneer het resultaat er is.</p></details></div>
+      <div class="ctl"><label for="st-${q.id}">Status</label><select id="st-${q.id}" data-status="${q.id}">${["Open","Bezig","Afgerond"].map(o=>`<option ${o===st?"selected":""}>${o}</option>`).join("")}</select>
+        <label for="dl-${q.id}">Streefdatum</label><input type="date" id="dl-${q.id}" data-deadline="${q.id}" value="${S.deadlines[q.id]||""}">
+        <span class="muted">${st==="Afgerond"?"Afgerond volgens uw opgave":S.deadlines[q.id]?"Zelf gekozen deadline":"Kies een haalbare datum"}</span></div>
+    </article>`}).join("")}</div>
+  </section>
+  <p class="muted">Normbasis: ISO 9001:2015 + Amd 1:2024. Dit plan ondersteunt de voorbereiding op ISO 9001. Het is geen certificaat, formele gap-audit of goedkeuring door een certificerende instelling, Staatsolie of een andere opdrachtgever.</p>`;
+}
+
+function vDocuments(){
+  const items=[{k:"kkf",t:"KKF-uittreksel",s:"Bewijst de registratie en actuele bedrijfsgegevens.",i:"building"},{k:"identity",t:"ID-kaart of paspoort",s:"Van de persoon die bevoegd namens het bedrijf handelt.",i:"id"}];
+  const prof=[["Juridische naam","Marowa Technical Services N.V."],["KKF-nummer","191234"],["Rechtsvorm","Naamloze vennootschap (N.V.)"],["Vestigingsadres","Paramaribo, Suriname"],["Bevoegde vertegenwoordiger","Lina Amani"],["Belastingregistratie","FIN-status bevestigd"],["Primaire dienst","Industrieel onderhoud"],["Lokale eigendom","Door ondernemer verklaard"]];
+  return head("Fase 2 · Documenten aanleveren","Bedrijfsverificatie","Gebruik in deze pilot uitsluitend voorbeeldbestanden, geen echte identiteitsdocumenten. Alleen de bestandsnaam wordt vastgelegd; het bestand zelf wordt niet verstuurd of opgeslagen. Extra bewijs wordt alleen gevraagd wanneer de rechtsvorm, activiteit of bevoegdheid dat nodig maakt.")+
+  `<section class="docgrid">${items.map(d=>{const o=S.docs[d.k];return `<article class="card" style="display:flex;flex-direction:column;gap:14px">
+    <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><span class="dot" style="width:42px;height:42px;border-radius:11px;background:var(--accent-soft);color:var(--accent-strong);border:0">${svg(d.i)}</span><div style="flex:1;min-width:0"><h2 style="font-size:1.15rem">${d.t}</h2><p class="muted">${d.s}</p></div>${docPill(o.status)}</div>
+    ${o.file?`<div class="doc-file">${svg("file")}<div style="min-width:0;flex:1"><b>${esc(o.file)}</b><span class="muted">Alleen de bestandsnaam is vastgelegd; geen upload of opslag</span></div></div>`:`<div class="drop">${svg("upload")}<p style="font-weight:700">Nog geen bestand geselecteerd</p></div>`}
+    <label class="upload">${svg("upload")} ${o.file?"Bestand vervangen":"Document toevoegen"}<input class="sr" type="file" id="file-${d.k}" accept=".pdf,.png,.jpg,.jpeg" data-file="${d.k}"></label>
+  </article>`}).join("")}</section>
+  <section class="card" style="padding:0;overflow:hidden">
+    <div class="row" style="justify-content:space-between;padding:18px 20px"><div><h2 style="font-size:1.15rem">Minimaal basisprofiel</h2><p class="muted">Gegevens uit het KKF-uittreksel, de intake en de verklaring van de ondernemer. Fictief voorbeeld.</p></div><span class="pill ok">${svg("check")} 8 velden compleet</span></div>
+    <dl class="profile">${prof.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    <div class="callout warn" style="border-radius:0;border-width:1px 0 0">${svg("shield")}<div><b>Bevoegdheid wordt altijd gekoppeld</b>De naam op het identiteitsbewijs moet overeenkomen met een bevoegde persoon op het KKF-uittreksel. Alleen bij een afwijking vraagt SuriCore aanvullend om een geldige machtiging of een bestuursbesluit.</div></div>
+  </section>
+  <section class="card" style="padding:0;overflow:hidden">
+    <div style="padding:18px 20px"><h2 style="font-size:1.15rem">Eisen op het juiste moment</h2><p class="muted">Niet alles is voor ieder mkb-bedrijf verplicht. De pilot onderscheidt een vaste ondergrens van conditionele en opdrachtgeverseisen.</p></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Niveau</th><th>Voorbeelden</th><th>Behandeling in deze pilot</th></tr></thead><tbody>
+      <tr><td><b>1. Vaste basis</b></td><td>KKF, identiteit, bevoegdheidskoppeling en kerngegevens</td><td><span class="pill ok">Controleren</span></td></tr>
+      <tr><td><b>2. Conditioneel wettelijk</b></td><td>Statuten, machtiging, bedrijfsvergunning, belasting- of werkgeversbewijs</td><td><span class="pill info">Signaleren indien van toepassing</span></td></tr>
+      <tr><td><b>3. Klant- en sectorspecifiek</b></td><td>HSE, verzekering, financiën, ervaring en specifieke certificaten</td><td><span class="pill">Niet in de basischeck</span></td></tr>
+    </tbody></table></div>
+  </section>
+  <div class="callout info">${svg("shield")}<div><b>Dataminimalisatie in de pilot</b>Het identiteitsdocument is uitsluitend bedoeld voor verificatie. In een productie-inrichting leggen we bij voorkeur de verificatiestatus vast en bewaren we de kopie niet langer dan noodzakelijk.</div></div>`;
+}
+
+/* ---------- Reviewdesk ---------- */
+function stageOf(D){
+  if(D.reviewed)return ["ok","Plan vrijgegeven"];
+  if(D.docs.kkf.status==="review"||D.docs.identity.status==="review")return ["info","Documenten te controleren"];
+  if(D.docs.kkf.status==="verified"&&D.docs.identity.status==="verified")return ["accent","Klaar voor vrijgave"];
+  if(D.helpRequested)return ["warn","Begeleiding gevraagd"];
+  if(D.submitted)return ["info","Scan ingediend"];
+  return ["","Bezig · "+D.answered+"/"+N];
+}
+function displayName(D){return D.company||G.names[D.owner||D.id]||"Naamloze deelnemer"}
+function resolveNames(){
+  if(!G.user||!G.dossiers.length)return;
+  const ids=G.dossiers.map(d=>d.owner||d.id);
+  G.user.profiles(ids).then(ps=>{let changed=false;for(const id of ids){const n=ps[id]?.name||"";if(G.names[id]!==n){G.names[id]=n;changed=true}}if(changed&&S.role==="reviewer")render()}).catch(()=>{});
+}
+function vInbox(){
+  resolveNames();
+  const ds=[...G.dossiers].sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||""));
+  const cnt=k=>ds.filter(d=>stageOf(d)[1]===k).length;
+  return head("SuriCore reviewdesk","Ingediende dossiers","Alle deelnemers die een dossier hebben aangemaakt. Open een dossier om documenten te controleren, fase 2 na overleg te openen of het verbeterplan vrij te geven.")+
+  `<section class="stats"><div class="stat"><p>Dossiers</p><p class="val">${ds.length}</p></div><div class="stat"><p>Begeleiding gevraagd</p><p class="val">${ds.filter(d=>d.helpRequested&&!d.reviewed).length}</p></div><div class="stat"><p>Documenten te controleren</p><p class="val">${cnt("Documenten te controleren")}</p></div></section>
+  <section class="card" style="padding:0;overflow:hidden">
+   ${ds.length===0?`<div style="padding:28px 24px;display:flex;gap:14px;align-items:flex-start"><span class="ico-lg">${svg("inbox")}</span><div><h2 style="font-size:1.15rem">Nog geen dossiers</h2><p class="muted" style="max-width:60ch;margin-top:4px">Zodra een deelnemer na de scan op "Maak mijn dossier aan" klikt, verschijnt die hier. Deel de pagina met deelnemers als Contributor, zodat zij hun eigen dossier kunnen opslaan.</p></div></div>`:
+   `<div class="tbl-wrap"><table class="inbox"><thead><tr><th>Deelnemer</th><th>Score</th><th>Vragen</th><th>Status</th><th>Laatst bijgewerkt</th></tr></thead><tbody>
+   ${ds.map(d=>{const [k,l]=stageOf(d);return `<tr data-open="${esc(d.id)}" tabindex="0"><td><b>${esc(displayName(d))}</b>${d.company&&G.names[d.owner||d.id]?`<br><span class="muted">${esc(G.names[d.owner||d.id])}</span>`:""}</td><td class="num-cell">${d.score}%</td><td class="num-cell">${d.answered}/${N}</td><td><span class="pill ${k}">${l}</span></td><td class="muted">${fmtDate(d.updatedAt)}</td></tr>`}).join("")}
+   </tbody></table></div>`}
+  </section>
+  <p class="muted">Deelnemers zien alleen hun eigen dossier. Alleen Editors van deze pagina zien deze lijst.</p>`;
+}
+function vReviewer(D,isShared){
+  const c=D.complete,sc=D.score,ver=Object.values(D.docs).filter(d=>d.status==="verified").length;
+  const p2=c&&(sc>=THRESHOLD||!!D.override),bothVer=D.docs.kkf.status==="verified"&&D.docs.identity.status==="verified";
+  const canOpen=D.helpRequested&&c&&sc<THRESHOLD&&S.reviewNote.trim().length>=10;
+  const actions=actionsFor(D.answers);
+  return (isShared?`<div><button class="btn ghost sm" data-act="back-inbox">← Alle dossiers</button></div>`:"")+
+  head("SuriCore reviewdesk","Pilotbeoordeling",isShared?`${esc(displayName(D))} · controleer alleen de afgesproken pilotonderdelen en leg iedere beslissing navolgbaar vast.`:"Marowa Technical Services N.V. · controleer alleen de afgesproken pilotonderdelen en leg iedere beslissing navolgbaar vast.")+
+  `<section class="card" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="font-size:1.2rem">Begeleiding en toegang tot fase 2</h2>
+    <p>${D.helpRequested?`Aanvraag: <b>${esc(D.helpTopic)}</b>.`:"Er staat nog geen begeleidingsaanvraag klaar."} De reviewer kan na overleg documentaanlevering onder 85% toestaan. Dit verandert de score niet.</p>
+    <div class="field"><label for="review-reason">Motivering na overleg</label><textarea id="review-reason" rows="3" placeholder="Waarom is documentaanlevering nu zinvol? Welke acties blijven open?">${esc(S.reviewNote)}</textarea></div>
+    <div class="row"><button class="btn" id="openPhase2" data-act="override" ${canOpen?"":"disabled"}>Open fase 2 na overleg</button>${D.override?`<button class="btn outline" data-act="revoke">Trek eerdere toegang in</button>`:""}</div>
+    <p class="muted">${c?(sc>=THRESHOLD?"De score geeft al toegang tot de accountstap voor fase 2.":"Een aanvraag en een motivering van minimaal 10 tekens zijn nodig."):"Rond eerst alle scanvragen af; begeleiding kan al wel starten."}</p>
+    ${D.override?`<p class="callout ok" style="display:block">Vastgelegde motivering: ${esc(D.override)}</p>`:""}
+  </section>
+  <section class="stats">
+    <div class="stat"><p>Bedrijfsdocumenten</p><p class="val">${ver} / 2</p><p class="muted">gecontroleerd</p></div>
+    <div class="stat"><p>Readinessscan</p><p class="val">${D.submitted?sc+"%":"Concept"}</p><p class="muted">indicatieve score</p></div>
+    <div class="stat"><p>Verbeterplan</p><p class="val">${D.reviewed?"Vrijgegeven":"Wacht"}</p><p class="muted">reviewstatus</p></div>
+  </section>
+  <section class="card">
+    <h2 style="font-size:1.2rem">Werkvoorraad voor dit pilotdossier</h2><p class="muted">Beoordeel in deze volgorde: identiteit, scan en verbeterplan.</p>
+    <div style="margin-top:8px">
+      <div class="work"><span class="ico">${svg("building")}</span><div><h3>KKF-uittreksel</h3>${docPill(D.docs.kkf.status)}<p class="muted">${D.docs.kkf.file?esc(D.docs.kkf.file)+" · ":""}Controleer juridische naam, registratie, rechtsvorm, adres en bevoegde personen.</p></div><button class="btn outline" data-act="ver-kkf" ${D.docs.kkf.status!=="review"?"disabled":""}>Verifieer KKF</button></div>
+      <div class="work"><span class="ico">${svg("id")}</span><div><h3>Identiteit en bevoegdheidskoppeling</h3>${docPill(D.docs.identity.status)}<p class="muted">${D.docs.identity.file?esc(D.docs.identity.file)+" · vergelijk naam met bevoegde persoon in KKF":"De ondernemer heeft nog geen identiteitsdocument aangeleverd."}</p></div><button class="btn" data-act="ver-id" ${D.docs.identity.status!=="review"?"disabled":""}>✓ Verifieer</button></div>
+      <div class="work"><span class="ico">${svg("scan")}</span><div><h3>ISO 9001-readinessscan</h3><span class="pill ${D.reviewed?"ok":D.submitted?"info":"warn"}">${D.reviewed?"Beoordeeld":D.submitted?"Klaar voor review":"Nog niet ingediend"}</span><p class="muted">${D.submitted?`${N} vragen beantwoord · voorlopige score ${sc}%`:`Wacht op afronding door de ondernemer (${D.answered}/${N}).`}</p></div><button class="btn" data-act="release" ${!D.submitted||D.reviewed||!bothVer||!p2?"disabled":""}>Plan vrijgeven</button></div>
+    </div>
+  </section>
+  ${isShared&&actions.length?`<section class="card"><h2 style="font-size:1.2rem">Verbeteracties van deze deelnemer</h2><p class="muted">${actions.length} acties op basis van Deels- en Nee-antwoorden.</p>
+    <div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Vraag</th><th>Actie</th><th>Prioriteit</th><th>Status</th></tr></thead><tbody>
+    ${actions.map(q=>`<tr><td class="num-cell">${qlabel(q)}</td><td>${esc(q.action.title)}</td><td><span class="pill ${q.action.priority==="Hoog"?"hi":"info"}">${q.action.priority}</span></td><td>${esc(D.status[q.id]||"Open")}</td></tr>`).join("")}
+    </tbody></table></div></section>`:""}
+  <div class="callout info">${svg("shield")}<div><b>Beoordelingsgrens</b>De reviewer controleert volledigheid, plausibiliteit en verbetermogelijkheden. SuriCore verklaart niet dat het bedrijf ISO 9001-gecertificeerd of door een opdrachtgever goedgekeurd is.</div></div>`;
+}
+function currentReviewD(){if(!shared())return localD();return G.dossiers.find(d=>d.id===G.selected)||null}
+
+/* ---------- Dialogen ---------- */
+function openDialog(d){S.dialog=d;renderDialog()}
+function closeDialog(){S.dialog=null;renderDialog()}
+function renderDialog(){
+  const box=document.getElementById("dialogs");
+  if(!S.dialog){box.innerHTML="";return}
+  const accountShared=`<h2>Maak uw dossier aan</h2><p class="muted">Uw scan, verbeteracties en streefdata worden dan online bewaard onder uw Claude-account. U kunt op elk apparaat verder, en een SuriCore-reviewer kan met u meekijken. Andere deelnemers zien uw dossier niet.</p>
+     <div class="field"><label for="company-name">Bedrijfsnaam (optioneel)</label><input id="company-name" maxlength="120" value="${esc(S.company)}" placeholder="Bijvoorbeeld: Uw Bedrijf N.V." style="border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--surface)"></div>
+     <p class="muted">Deel in deze pilot geen vertrouwelijke gegevens. U kunt uw dossier altijd zelf verwijderen.</p>
+     <div class="foot"><button class="btn outline" data-act="close">Nog niet</button><button class="btn" data-act="do-account">Maak mijn dossier aan</button></div>`;
+  const accountDemo=`<h2>Uw eerste verbeterplan krijgt een eigen dossier</h2><p class="muted">Met een account kunt u uw dossier bewaren en begeleiding ontvangen. Deze accountstap is een demonstratie met fictieve gegevens; er wordt geen verificatiecode verstuurd.</p>
+     <div class="choice"><b>Lina Amani · fictieve deelnemer</b><span class="muted">Geen echte persoonsgegevens nodig om deze route te testen.</span></div>
+     <div class="field"><label for="contact-channel">Voorkeurskanaal voor verificatie</label><select id="contact-channel"><option value="email" ${S.channel==="email"?"selected":""}>E-mail</option><option value="phone" ${S.channel==="phone"?"selected":""}>Telefoon / sms</option></select></div>
+     <p class="muted" id="channelNote">In de werkelijke registratie volgen naam, ${S.channel==="email"?"e-mailadres":"telefoonnummer"} en verificatie. In deze demo blijft de accountstatus alleen tijdens deze sessie actief.</p>
+     <div class="foot"><button class="btn outline" data-act="close">Eerst mijn resultaat bekijken</button><button class="btn" data-act="do-account">Probeer de accountstap</button></div>`;
+  const D={
+   congrats:`<h2>Gefeliciteerd, u kunt de volgende stap zetten!</h2><p>U heeft alle ${N} vragen beantwoord en een indicatieve score van ${score()}% behaald. U kunt nu uw dossier verder opbouwen met een KKF-uittreksel en ID-kaart of paspoort.</p><p class="muted">Uw resultaat en verbeterlijst blijven vrij toegankelijk. Voor documentaanlevering volgt de dossierstap. 85% is een pilotkeuze, geen ISO-kwalificatiegrens.</p><div class="foot">${shared()&&S.account?"":`<button class="btn outline" data-act="save">Bewaar mijn voortgang</button>`}<button class="btn" data-act="to-docs">Naar fase 2 →</button></div>`,
+   save:`<h2>Bewaar uw voortgang</h2><p class="muted">U bepaalt wat er bewaard blijft. Uw resultaat is ook zonder dossier beschikbaar.</p>
+     <div class="choice"><h3>${shared()?"Online dossier":"Uw dossier met een account"}</h3><p class="muted">${shared()?"Op elk apparaat verder en begeleiding ontvangen. Een SuriCore-reviewer kan uw dossier inzien.":"Bedoeld om later op andere apparaten verder te gaan en begeleiding te ontvangen. In dit prototype kunt u de accountstap uitproberen; er is nog geen echte registratie of online dossieropslag."}</p><button class="btn sm" data-act="account-save">${shared()?"Maak mijn dossier aan":"Bekijk de accountstap · demo"}</button></div>
+     <div class="choice"><h3>Alleen in deze browser bewaren</h3><p class="muted">De scan, deadlines en actiestatus blijven op dit apparaat. Anderen die deze browser gebruiken kunnen ze zien. Bij het wissen van browsergegevens verdwijnen ze. Documenten en accountgegevens worden niet opgeslagen.</p><button class="btn outline sm" data-act="local-save">Bewaar op dit apparaat</button></div>
+     <div class="foot"><button class="btn ghost" data-act="close">Verder zonder bewaren</button></div>`,
+   account:shared()?accountShared:accountDemo,
+   help:`<h2>Samen bepalen we uw volgende stap</h2><p class="muted">Begeleiding is bij elke score beschikbaar. Ook onder 85% kan een reviewer bepalen of u al documenten kunt aanleveren.</p>
+     <div class="field"><label for="help-topic">Waar wilt u hulp bij?</label><select id="help-topic">${["Mijn eerste verbeteracties kiezen","Een scanvraag begrijpen","Bespreken of fase 2 al zinvol is"].map(t=>`<option ${t===S.helpTopic?"selected":""}>${t}</option>`).join("")}</select></div>
+     <p class="muted">${shared()?"Uw aanvraag komt in de reviewdesk van SuriCore. Er wordt geen e-mail verstuurd; de reviewer neemt contact met u op.":"Dit is een demoaanvraag. Er wordt geen bericht verstuurd. U kunt de opvolging zelf bekijken via de rol Reviewer."}</p>
+     ${S.helpRequested?`<p class="callout ok" style="display:block">${shared()?"Uw aanvraag staat in de reviewdesk.":"Uw demoaanvraag staat in de reviewdesk van deze sessie."}</p>`:""}
+     <div class="foot"><button class="btn outline" data-act="close">Verder met mijn scan</button><button class="btn" data-act="send-help">${S.account?(shared()?"Vraag begeleiding aan":"Zet demoaanvraag klaar"):"Naar de dossierstap"}</button></div>`,
+   wipe:`<h2>${shared()&&S.account?"Uw dossier verwijderen?":"Uw gegevens wissen?"}</h2><p class="muted">${shared()&&S.account?"Uw online dossier, antwoorden, actiestatus en deadlines worden verwijderd, ook voor de reviewer. Dit kunt u niet ongedaan maken.":"Uw antwoorden, actiestatus en deadlines worden uit deze browser verwijderd. Dit kunt u niet ongedaan maken."}</p><div class="foot"><button class="btn outline" data-act="close">Annuleren</button><button class="btn danger" data-act="do-wipe">${shared()&&S.account?"Verwijder mijn dossier":"Wis mijn gegevens"}</button></div>`
+  };
+  box.innerHTML=`<div class="overlay" data-act="overlay"><div class="dialog" role="dialog" aria-modal="true">${D[S.dialog]}</div></div>`;
+  const f=box.querySelector(".dialog input, .dialog button, .dialog select");if(f)f.focus();
+}
+
+/* ---------- Render ---------- */
+function render(){
+  if(S.role==="reviewer"&&!canReview())S.role="supplier";
+  renderSide();
+  const rd=S.role==="reviewer"?currentReviewD():null;
+  document.getElementById("topTitle").textContent=S.role==="reviewer"?(shared()?"Reviewdesk":"Reviewdesk · demonstratie"):(NAV.find(n=>n.id===S.view)||{}).label;
+  let body;
+  if(S.role==="reviewer")body=rd?vReviewer(rd,shared()):vInbox();
+  else if(S.view==="assessment")body=vAssessment();
+  else if(S.view==="plan")body=vPlan();
+  else if(S.view==="documents"&&phase2Open()&&S.account)body=vDocuments();
+  else body=vOverview();
+  document.getElementById("main").innerHTML=scoreBar()+body;
+  document.getElementById("footNote").textContent=shared()?"Gedeelde pilotomgeving · elk dossier is alleen zichtbaar voor de deelnemer zelf en voor SuriCore-reviewers · documenten: alleen bestandsnaam":"Pilotprototype · persoonsnamen en bedrijfsvoorbeelden zijn fictief · account, begeleiding en documentaanlevering zijn demonstraties";
+}
+function changed(){
+  deriveReview();
+  const q=qualifies();
+  if(q&&!S.congratsShown&&S.role==="supplier"){S.congratsShown=true;S.dialog="congrats"}
+  if(!q)S.congratsShown=false;
+  if(S.remember&&!persist())toast("Bewaren in deze browser lukt niet. Download uw plan.","err");
+  queueSync();
+  render();renderDialog();
+}
+
+/* ---------- Gebeurtenissen ---------- */
+function reviewAction(act){
+  const D=currentReviewD();if(!D)return;
+  if(!shared()){
+    if(act==="override"&&S.reviewNote.trim().length>=10){S.override=S.reviewNote.trim();toast("Fase 2 geopend door de demoreviewer.")}
+    if(act==="revoke"){S.override="";S.reviewed=false}
+    if(act==="ver-kkf")S.docs.kkf.status="verified";
+    if(act==="ver-id")S.docs.identity.status="verified";
+    if(act==="release"&&phase2Open()&&S.submitted&&docsVerified()){S.reviewed=true;toast("Demo-verbeterplan vrijgegeven.")}
+    render();return;
+  }
+  if(act==="override"&&S.reviewNote.trim().length>=10)reviewUpdate(D.id,{override:S.reviewNote.trim(),overrideSig:ansSig(D.answers)},"Fase 2 geopend voor deze deelnemer.");
+  if(act==="revoke")reviewUpdate(D.id,{override:"",overrideSig:"",releasedSig:""},"Toegang ingetrokken.");
+  if(act==="ver-kkf")reviewUpdate(D.id,{kkfFile:D.docs.kkf.file},"KKF-uittreksel gecontroleerd.");
+  if(act==="ver-id")reviewUpdate(D.id,{identityFile:D.docs.identity.file},"Identiteit gecontroleerd.");
+  if(act==="release")reviewUpdate(D.id,{releasedSig:fullSig(D.answers,D.status)},"Verbeterplan vrijgegeven.");
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-go],[data-act],[data-role],[data-sec],[data-open]");if(!t)return;
+  if(t.dataset.act==="overlay"&&e.target!==t)return;
+  if(t.dataset.open){G.selected=t.dataset.open;S.reviewNote="";render();window.scrollTo({top:0});return}
+  if(t.dataset.go){closeDialog();go(t.dataset.go);return}
+  if(t.dataset.role){S.role=t.dataset.role;if(S.role==="reviewer")G.selected=null;closeMenu();render();window.scrollTo({top:0});return}
+  if(t.dataset.sec){S.sec=+t.dataset.sec;render();return}
+  const a=t.dataset.act;
+  if(["override","revoke","ver-kkf","ver-id","release"].includes(a)){reviewAction(a);return}
+  switch(a){
+   case "help":closeMenu();askHelp();break;
+   case "wipe":closeMenu();openDialog("wipe");break;
+   case "save":openDialog("save");break;
+   case "close":case "overlay":closeDialog();break;
+   case "back-inbox":G.selected=null;render();break;
+   case "prev":S.sec=Math.max(0,S.sec-1);render();window.scrollTo({top:0,behavior:"smooth"});break;
+   case "next":S.sec=Math.min(SECTIONS.length-1,S.sec+1);render();window.scrollTo({top:0,behavior:"smooth"});break;
+   case "submit":if(complete()){S.submitted=true;S.view="plan";changed();window.scrollTo({top:0})}break;
+   case "toggle-all":S.showAll=!S.showAll;render();break;
+   case "scroll-actions":document.getElementById("first-actions")?.scrollIntoView({behavior:"smooth"});break;
+   case "copy":copyPlan();break;
+   case "download":downloadPlan();break;
+   case "to-docs":closeDialog();go("documents");break;
+   case "account-save":S.saveIntent="save";openDialog("account");break;
+   case "local-save":S.remember=true;if(persist()){toast("Voortgang bewaard in deze browser.");closeDialog();render()}else toast("Opslaan lukt niet in deze browser. Download uw plan.","err");break;
+   case "do-account":{
+     const cn=document.getElementById("company-name");if(cn)S.company=cn.value.trim().slice(0,120);
+     S.account=true;S.dialog=null;
+     if(shared()){G.writeChain=G.writeChain.then(writeNow).then(()=>{if(!G.readOnly)toast("Uw dossier is aangemaakt en wordt automatisch bewaard.")})}
+     else toast("Accountstap doorlopen met fictieve gegevens. Er is geen echt account aangemaakt.");
+     if(S.saveIntent==="documents")go("documents");else if(S.saveIntent==="help"){render();openDialog("help")}else{render();renderDialog()}
+     break;}
+   case "send-help":if(S.account){S.helpRequested=true;closeDialog();changed();toast(shared()?"Uw aanvraag staat in de reviewdesk. De reviewer neemt contact met u op.":"Demoaanvraag zichtbaar in de reviewdesk. Geen bericht verstuurd.")}else{S.saveIntent="help";openDialog("account")}break;
+   case "do-wipe":wipe();break;
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(S.dialog)closeDialog();closeMenu()}
+  if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.open){G.selected=e.target.dataset.open;S.reviewNote="";render()}
+});
+async function wipe(){
+  const wasShared=shared()&&S.account;
+  if(wasShared){clearTimeout(G.saveTimer);try{await G.writeChain;await G.myRef.delete();G.created=false}catch(e){toast("Verwijderen lukte niet. Probeer het opnieuw.","err");return}}
+  try{localStorage.removeItem(KEY)}catch(err){}
+  Object.assign(S,{role:"supplier",view:"overview",sec:0,answers:{},status:{},deadlines:{},submitted:false,reviewed:false,docs:blankDocs(),account:false,remember:false,savedAt:"",helpRequested:false,reviewNote:"",override:"",showAll:false,dialog:null,congratsShown:false,company:"",reviewRaw:{}});
+  renderDialog();render();toast(wasShared?"Uw dossier is verwijderd.":"Uw scan en lokale gegevens zijn gewist.");
+}
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.answer){const id=t.dataset.answer;S.answers[id]=t.value;delete S.status[id];S.submitted=false;if(!shared()){S.reviewed=false;S.override=""}changed();return}
+  if(t.dataset.status){S.status[t.dataset.status]=t.value;if(!shared())S.reviewed=false;changed();return}
+  if(t.dataset.deadline){S.deadlines[t.dataset.deadline]=t.value;changed();return}
+  if(t.dataset.file){const f=t.files&&t.files[0];if(!f)return;
+    if(!/\.(pdf|png|jpe?g)$/i.test(f.name)||f.size>10*1024*1024){toast("Kies een PDF, PNG of JPG van maximaal 10 MB.","err");return}
+    S.docs[t.dataset.file]={file:f.name.slice(0,200),status:"review"};if(!shared())S.reviewed=false;changed();toast("Bestandsnaam vastgelegd. Het bestand zelf is niet verstuurd.");return}
+  if(t.id==="contact-channel"){S.channel=t.value;document.getElementById("channelNote").textContent=`In de werkelijke registratie volgen naam, ${S.channel==="email"?"e-mailadres":"telefoonnummer"} en verificatie. In deze demo blijft de accountstatus alleen tijdens deze sessie actief.`}
+  if(t.id==="help-topic")S.helpTopic=t.value;
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="review-reason"){S.reviewNote=e.target.value;const D=currentReviewD();const b=document.getElementById("openPhase2");if(b&&D)b.disabled=!(D.helpRequested&&D.complete&&D.score<THRESHOLD&&S.reviewNote.trim().length>=10)}
+});
+document.getElementById("menuBtn").addEventListener("click",openMenu);
+document.getElementById("backdrop").addEventListener("click",closeMenu);
+
+/* ---------- Plan exporteren ---------- */
+function planText(){
+  const lines=[`ISO 9001 Readiness Improvement Plan · SuriCore pilot`,S.company?`Bedrijf: ${S.company}`:"",`Indicatieve score: ${score()}% (oorspronkelijke scan ${score(false)}%)`,""].filter((l,i)=>l||i===3);
+  planActions().forEach((q,i)=>{const a=q.action;lines.push(`${i+1}. [${a.priority}] ${a.title} (ISO 9001 ${q.clause})`,`   ${a.description}`,`   Op te leveren: ${a.result}`,`   Status: ${S.status[q.id]||"Open"}${S.deadlines[q.id]?" · streefdatum "+S.deadlines[q.id]:""}`,"")});
+  lines.push("Indicatie, geen certificaat of formele gap-audit.");
+  return lines.join("\n");
+}
+function planHtml(){
+  const rows=planActions().map((q,i)=>{const a=q.action;return `<tr><td>${i+1}</td><td><b>${esc(a.title)}</b><br><small>${esc(a.description)}</small><br><small>Op te leveren: ${esc(a.result)}</small></td><td>${a.priority}</td><td>ISO 9001 ${q.clause}</td><td>${esc(S.status[q.id]||"Open")}</td><td>${esc(S.deadlines[q.id]||"")}</td></tr>`}).join("");
+  const d=new Date().toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"});
+  return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>ISO 9001 verbeterplan${S.company?" · "+esc(S.company):""}</title><style>body{font-family:system-ui,sans-serif;color:#173f33;max-width:900px;margin:32px auto;padding:0 20px;line-height:1.5}h1{margin:0}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}th,td{border-bottom:1px solid #d8e2da;padding:8px;text-align:left;vertical-align:top}th{background:#f3f6f2}small{color:#4f645a}.k{display:inline-block;background:#e7f5eb;color:#006a41;border-radius:8px;padding:4px 10px;font-weight:700}p.n{color:#6c7c73;font-size:13px}</style></head><body>
+  <p style="color:#008753;font-weight:700;letter-spacing:.1em;font-size:12px">SURICORE · WAPCOMTEK N.V.</p><h1>ISO 9001 Readiness Improvement Plan</h1><p>${S.company?esc(S.company)+" · ":""}${d}</p>
+  <p><span class="k">Indicatieve score ${score()}%</span> &nbsp; oorspronkelijke scan ${score(false)}% · ${answered()}/${N} vragen beantwoord</p>
+  <table><thead><tr><th>#</th><th>Actie</th><th>Prioriteit</th><th>Norm</th><th>Status</th><th>Streefdatum</th></tr></thead><tbody>${rows||'<tr><td colspan="6">Geen open verbeteracties.</td></tr>'}</tbody></table>
+  <p class="n">Normbasis: ISO 9001:2015 + Amd 1:2024. Dit plan ondersteunt de voorbereiding op ISO 9001. Het is geen certificaat, formele gap-audit of goedkeuring door een certificerende instelling, Staatsolie of een andere opdrachtgever. Open dit bestand in een browser en kies Afdrukken om het als PDF te bewaren.</p></body></html>`;
+}
+async function downloadPlan(){
+  let dl=null;try{dl=window.claude&&await window.claude.use("downloads")}catch(e){}
+  if(!dl){copyPlan();return}
+  try{await dl.save({filename:`SuriCore_verbeterplan${S.company?"_"+S.company.replace(/[^\w.-]+/g,"_"):""}.html`,data:planHtml()});toast("Plan gedownload. Open het en kies Afdrukken om een PDF te maken.")}
+  catch(e){if(e&&e.code==="declined")return;if(e&&e.code==="rate_limited"){toast("Er staat al een downloadvenster open.","info");return}copyPlan()}
+}
+function copyPlan(){
+  const txt=planText();
+  const fallback=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(err){}ta.remove();toast(ok?"Plan gekopieerd.":"Kopiëren lukt hier niet.",ok?"ok":"err")};
+  try{navigator.clipboard.writeText(txt).then(()=>toast("Plan gekopieerd. Plak het in een e-mail of document."),fallback)}catch(err){fallback()}
+}
+
+/* Testhaak voor geautomatiseerde controle */
+window.__suricore={S,G,score,QS,render,changed,norm};
+restore();render();connect();
+})();
+</script>
+
+</body>
+</html>
