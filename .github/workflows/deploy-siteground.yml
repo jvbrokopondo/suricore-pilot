@@ -6,9 +6,8 @@
 #   FTP_SERVER_DIR (optioneel) map op de server, eindigend op /. Leeg = de startmap van het FTP-account.
 name: Publiceer naar SiteGround
 
+# Tijdelijk alleen handmatig: eerst vaststellen op welke site dit moet landen (niet de JVB-app).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
