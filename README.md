@@ -20,6 +20,12 @@ Zelfde opzet als de JVB-app: Node.js-project uit GitHub, branch `main`, framewor
 
 GitHub Pages werkt ook (Settings → Pages → main → /root), maar is niet nodig als SiteGround draait.
 
+## Automatisch publiceren
+
+Elke wijziging op `main` gaat via GitHub Actions (FTPS) naar SiteGround: zie `.github/workflows/deploy-siteground.yml`.
+Nodig in GitHub onder Settings → Secrets and variables → Actions: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` en optioneel `FTP_SERVER_DIR`.
+Handmatig starten kan via Actions → Publiceer naar SiteGround → Run workflow.
+
 ## Let op
 - Dit is een demo per bezoeker: antwoorden blijven in de eigen browser. Er is geen server en geen database.
 - De gedeelde versie met online dossiers en een echte reviewdesk draait als Claude-artifact.

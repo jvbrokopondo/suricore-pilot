@@ -1,0 +1,45 @@
+# Zet de pilot automatisch op SiteGround bij elke wijziging op main.
+# Inloggegevens staan als geheimen in GitHub (Settings → Secrets and variables → Actions):
+#   FTP_SERVER    de server-hostnaam uit SiteGround (FTP Accounts → FTP credentials)
+#   FTP_USERNAME  de FTP-gebruikersnaam
+#   FTP_PASSWORD  het FTP-wachtwoord
+#   FTP_SERVER_DIR (optioneel) map op de server, eindigend op /. Leeg = de startmap van het FTP-account.
+name: Publiceer naar SiteGround
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siteground
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Bestanden naar SiteGround (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+            server.js
+            package.json
+            .nojekyll
